@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "be_worldgen:block/cyan_rose"
+  }
+}

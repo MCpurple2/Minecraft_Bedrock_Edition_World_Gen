@@ -18,7 +18,7 @@ import net.minecraft.util.Identifier;
 
 /** Adapted from Moderner Beta's ModernBetaSettingsPresetScreen.PresetsListWidget. */
 final class PePresetScreen extends Screen {
-    private static final Identifier ICON = Identifier.of("pe_worldgen", "dynamic/programmer_art_icon");
+    private static final Identifier ICON = Identifier.of("be_worldgen", "dynamic/programmer_art_icon");
     private static final Identifier FALLBACK = Identifier.ofVanilla("textures/misc/unknown_pack.png");
     private static final int ICON_SIZE = 56;
     private final Screen parent;

@@ -116,7 +116,7 @@ final class PeJavaContent {
             this.step = step;
             this.index = index;
             this.key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE,
-                net.minecraft.util.Identifier.of("pe_worldgen","je117_" + toggle.key()));
+                net.minecraft.util.Identifier.of("be_worldgen","je117_" + toggle.key()));
         }
     }
 

@@ -21,7 +21,7 @@ final class PeModernOres {
         "gold","gold_lower","redstone","redstone_lower","diamond","diamond_large","diamond_buried",
         "lapis","lapis_buried","copper","gold_extra","emerald"};
     private static RegistryKey<PlacedFeature> key(String ore) {
-        return RegistryKey.of(RegistryKeys.PLACED_FEATURE,Identifier.of("pe_worldgen","je118_ore_"+ore));
+        return RegistryKey.of(RegistryKeys.PLACED_FEATURE,Identifier.of("be_worldgen","je118_ore_"+ore));
     }
     static void generate(StructureWorldAccess world, PeChunkGenerator generator, ChunkPos chunk,long seed,PeContentSettings options) {
         boolean modern=options.has(PeContent.MODERN_ORES);

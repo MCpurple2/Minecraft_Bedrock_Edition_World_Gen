@@ -18,7 +18,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 
 public final class PeWorldgenMod implements ModInitializer {
-    private static final Identifier ROSE_ID = Identifier.of("pe_worldgen", "cyan_rose");
+    private static final Identifier ROSE_ID = Identifier.of("be_worldgen", "cyan_rose");
     private static final RegistryKey<Block> ROSE_KEY = RegistryKey.of(RegistryKeys.BLOCK, ROSE_ID);
     public static final FlowerBlock CYAN_ROSE = new FlowerBlock(((FlowerBlock) Blocks.POPPY).getStewEffects(),
             AbstractBlock.Settings.copy(Blocks.POPPY).registryKey(ROSE_KEY));
@@ -29,6 +29,8 @@ public final class PeWorldgenMod implements ModInitializer {
         var itemKey = RegistryKey.of(RegistryKeys.ITEM, ROSE_ID);
         Registry.register(Registries.ITEM, itemKey, new BlockItem(CYAN_ROSE,
                 new Item.Settings().registryKey(itemKey).useBlockPrefixedTranslationKey()));
+        Registries.BLOCK.addAlias(Identifier.of("pe_worldgen", "cyan_rose"), ROSE_ID);
+        Registries.ITEM.addAlias(Identifier.of("pe_worldgen", "cyan_rose"), ROSE_ID);
         PayloadTypeRegistry.playS2C().register(PeFiniteBounds.ID, PeFiniteBounds.CODEC);
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             var packet = PeFiniteBounds.from(server.getOverworld());
@@ -42,9 +44,15 @@ public final class PeWorldgenMod implements ModInitializer {
             var bounds = PeFiniteBounds.from(server.getOverworld());
             if (bounds != null && ServerPlayNetworking.canSend(handler, PeFiniteBounds.ID)) sender.sendPacket(bounds);
         });
-        Registry.register(Registries.CHUNK_GENERATOR, Identifier.of("pe_worldgen", "pe_0111"), PeChunkGenerator.CODEC);
-        Registry.register(Registries.CHUNK_GENERATOR, Identifier.of("pe_worldgen", "pe_012_nether"), PeNetherChunkGenerator.CODEC);
-        Registry.register(Registries.BIOME_SOURCE, Identifier.of("pe_worldgen", "pe_0111"), PeBiomeSource.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, Identifier.of("be_worldgen", "pe_0111"), PeChunkGenerator.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, Identifier.of("be_worldgen", "pe_012_nether"), PeNetherChunkGenerator.CODEC);
+        Registry.register(Registries.BIOME_SOURCE, Identifier.of("be_worldgen", "pe_0111"), PeBiomeSource.CODEC);
+        Registries.CHUNK_GENERATOR.addAlias(Identifier.of("pe_worldgen", "pe_0111"),
+            Identifier.of("be_worldgen", "pe_0111"));
+        Registries.CHUNK_GENERATOR.addAlias(Identifier.of("pe_worldgen", "pe_012_nether"),
+            Identifier.of("be_worldgen", "pe_012_nether"));
+        Registries.BIOME_SOURCE.addAlias(Identifier.of("pe_worldgen", "pe_0111"),
+            Identifier.of("be_worldgen", "pe_0111"));
     }
 }
 

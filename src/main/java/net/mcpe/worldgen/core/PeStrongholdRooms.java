@@ -19,7 +19,7 @@ public final class PeStrongholdRooms {
     private PeStrongholdRooms() {}
     private static final JsonObject ROOMS=load();
     private static JsonObject load(){
-        String path="/data/pe_worldgen/legacy/0_11_1/stronghold/rooms.json";
+        String path="/data/be_worldgen/legacy/0_11_1/stronghold/rooms.json";
         try(InputStream in=PeStrongholdRooms.class.getResourceAsStream(path)){
             if(in==null)throw new IllegalStateException("Missing original PE stronghold room operations");
             return JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject();

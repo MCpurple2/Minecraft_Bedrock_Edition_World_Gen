@@ -57,7 +57,7 @@ public final class PeCustomizeScreen extends Screen {
     }
 
     static MutableText label(String key, Object... args) {
-        return Text.translatable("pe_worldgen.customize." + key, args);
+        return Text.translatable("be_worldgen.customize." + key, args);
     }
 
     private void openCategories() {
@@ -87,7 +87,7 @@ public final class PeCustomizeScreen extends Screen {
     }
 
     private Identifier presetIcon(PeRelease release, boolean finite) {
-        var icon = Identifier.of("pe_worldgen", "textures/gui/presets/" + release.presetPath(finite) + ".png");
+        var icon = Identifier.of("be_worldgen", "textures/gui/presets/" + release.presetPath(finite) + ".png");
         return client.getResourceManager().getResource(icon).isPresent() ? icon : null;
     }
 
@@ -154,7 +154,7 @@ public final class PeCustomizeScreen extends Screen {
             () -> client.setScreen(new PePresetTransferScreen(this, old, release, settings, bedrock, false)));
         button(label("export_pack"), mid + 5, actions + step, half,
             () -> client.setScreen(new PePresetTransferScreen(this, old, release, settings, bedrock, true)));
-        String version = FabricLoader.getInstance().getModContainer("pe_worldgen").orElseThrow()
+        String version = FabricLoader.getInstance().getModContainer("be_worldgen").orElseThrow()
             .getMetadata().getVersion().getFriendlyString();
         boolean iwbums = version.endsWith(" IWBUMS");
         infoButton("mod_version", version.replaceFirst(" (Stable|IWBUMS)$", ""), Formatting.YELLOW,

@@ -1,5 +1,5 @@
 {
-  "feature": "pe_worldgen:je117_copper_ore",
+  "feature": "be_worldgen:je117_copper_ore",
   "placement": [
     {
       "type": "minecraft:count",

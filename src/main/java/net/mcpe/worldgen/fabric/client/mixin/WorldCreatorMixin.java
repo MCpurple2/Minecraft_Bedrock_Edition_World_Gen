@@ -29,7 +29,7 @@ public abstract class WorldCreatorMixin {
     @Inject(method = "updateWorldTypeLists", at = @At("TAIL"))
     private void peWorldgen$includePreset(CallbackInfo info) {
         var registry = getGeneratorOptionsHolder().getCombinedRegistryManager().getOrThrow(RegistryKeys.WORLD_PRESET);
-        registry.getEntry(Identifier.of("pe_worldgen", "mcpe_alpha")).ifPresent(entry -> {
+        registry.getEntry(Identifier.of("be_worldgen", "mcpe_alpha")).ifPresent(entry -> {
             var type = new WorldCreator.WorldType(entry);
             if (!getNormalWorldTypes().contains(type)) getNormalWorldTypes().add(type);
             if (!getExtendedWorldTypes().contains(type)) getExtendedWorldTypes().add(type);
@@ -43,7 +43,7 @@ public abstract class WorldCreatorMixin {
         preset.getKey().ifPresent(key -> {
             var id = key.getValue();
             // Keep the old preset IDs editable when recreating a previous world.
-            if (id.getNamespace().equals("pe_worldgen") && (id.getPath().equals("mcpe_alpha") || Arrays.stream(PeRelease.values()).anyMatch(release ->
+            if ((id.getNamespace().equals("be_worldgen") || id.getNamespace().equals("pe_worldgen")) && (id.getPath().equals("mcpe_alpha") || Arrays.stream(PeRelease.values()).anyMatch(release ->
                 id.getPath().equals(release.presetPath(true)) ||
                 release.supports(false) && id.getPath().equals(release.presetPath(false))))) result.setReturnValue(PeCustomizeScreen::new);
         });

@@ -23,7 +23,7 @@ final class PeOceanMonuments {
         static final Column[][] COLUMNS = read();
         private static Column[][] read() {
             Column[][] columns = new Column[SIDE][SIDE];
-            try (var in = new DataInputStream(PeOceanMonuments.class.getResourceAsStream("/pe_worldgen/monument_exterior.bin"))) {
+            try (var in = new DataInputStream(PeOceanMonuments.class.getResourceAsStream("/be_worldgen/monument_exterior.bin"))) {
                 int count = in.readInt();
                 for (int i = 0; i < count; i++) {
                     int x = in.readByte(), z = in.readByte();

@@ -57,11 +57,11 @@ public final class PeBiomeSource extends BiomeSource {
         this.old = old;
         this.tileShift = tileShift;
         for (var type : PeAlphaClimate.Type.values())
-            extra.put(type.path(),biomes.getOrThrow(RegistryKey.of(RegistryKeys.BIOME,Identifier.of("pe_worldgen",type.path()))));
+            extra.put(type.path(),biomes.getOrThrow(RegistryKey.of(RegistryKeys.BIOME,Identifier.of("be_worldgen",type.path()))));
         voidBiome = lookup(biomes, "the_void");
         for (String name : new String[]{"meadow","grove","snowy_slopes","jagged_peaks","frozen_peaks","stony_peaks","lush_caves","dripstone_caves","deep_dark","mangrove_swamp","ocean","frozen_ocean","deep_ocean","warm_ocean","lukewarm_ocean","cold_ocean","deep_lukewarm_ocean","deep_cold_ocean","deep_frozen_ocean","bamboo_jungle"})
             extra.put(name,lookup(biomes,name));
-        extra.put("bamboo_jungle_hills",biomes.getOrThrow(RegistryKey.of(RegistryKeys.BIOME, Identifier.of("pe_worldgen","bamboo_jungle_hills"))));
+        extra.put("bamboo_jungle_hills",biomes.getOrThrow(RegistryKey.of(RegistryKeys.BIOME, Identifier.of("be_worldgen","bamboo_jungle_hills"))));
         String[] names = {
             "ocean", "plains", "desert", "windswept_hills", "forest", "taiga", "swamp", "river",
             "nether_wastes", "the_end", "frozen_ocean", "frozen_river", "snowy_plains", "snowy_plains",

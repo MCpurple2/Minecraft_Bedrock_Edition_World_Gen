@@ -16,7 +16,7 @@ public record PeModernInputs(RegistryEntryLookup<NoiseParameters> noises,
         RegistryEntry<ChunkGeneratorSettings> overworld, RegistryEntry<DensityFunction> caveMask,
         RegistryEntry<MultiNoiseBiomeSourceParameterList> biomeParameters) {
     private static final RegistryKey<DensityFunction> CAVES = RegistryKey.of(RegistryKeys.DENSITY_FUNCTION,
-            Identifier.of("pe_worldgen","pe_cave_mask"));
+            Identifier.of("be_worldgen","pe_cave_mask"));
     static final MapCodec<PeModernInputs> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         RegistryOps.<NoiseParameters,PeModernInputs>getEntryLookupCodec(RegistryKeys.NOISE_PARAMETERS),
         RegistryOps.<ChunkGeneratorSettings,PeModernInputs>getEntryCodec(ChunkGeneratorSettings.OVERWORLD),

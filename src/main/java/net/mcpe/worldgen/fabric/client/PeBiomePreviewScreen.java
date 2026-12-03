@@ -79,7 +79,7 @@ final class PeBiomePreviewScreen extends Screen {
     }
 
     private static final Identifier TEXTURE_ID =
-            Identifier.of("pe_worldgen", "dynamic/biome_preview");
+            Identifier.of("be_worldgen", "dynamic/biome_preview");
     private static final int EMPTY_COLOR = 0x7f000000;
 
     final class BiomeDisplayWidget extends ClickableWidget implements AutoCloseable {
@@ -231,7 +231,7 @@ final class PeBiomePreviewScreen extends Screen {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException ex) {
                 message = ex.toString();
-                org.slf4j.LoggerFactory.getLogger("pe_worldgen").warn("Biome preview failed", ex);
+                org.slf4j.LoggerFactory.getLogger("be_worldgen").warn("Biome preview failed", ex);
             }
         }
 
@@ -463,17 +463,17 @@ final class PeBiomePreviewScreen extends Screen {
                     case "minecraft:windswept_hills" -> 0x606060;
                     case "minecraft:windswept_savanna" -> 0xe5da87;
                     case "minecraft:wooded_badlands" -> 0xb09765;
-                    case "pe_worldgen:bamboo_jungle_hills" -> 0x5c6c04;
-                    case "pe_worldgen:pe_alpha_desert" -> 0xfa9418;
-                    case "pe_worldgen:pe_alpha_forest" -> 0x056621;
-                    case "pe_worldgen:pe_alpha_plains" -> 0xffd910;
-                    case "pe_worldgen:pe_alpha_rainforest" -> 0x08fa36;
-                    case "pe_worldgen:pe_alpha_savanna" -> 0xd9e023;
-                    case "pe_worldgen:pe_alpha_seasonal_forest" -> 0x9be023;
-                    case "pe_worldgen:pe_alpha_shrubland" -> 0xa1ad20;
-                    case "pe_worldgen:pe_alpha_swampland" -> 0x07f9b2;
-                    case "pe_worldgen:pe_alpha_taiga" -> 0x2eb153;
-                    case "pe_worldgen:pe_alpha_tundra" -> 0x57eb59;
+                    case "be_worldgen:bamboo_jungle_hills" -> 0x5c6c04;
+                    case "be_worldgen:pe_alpha_desert" -> 0xfa9418;
+                    case "be_worldgen:pe_alpha_forest" -> 0x056621;
+                    case "be_worldgen:pe_alpha_plains" -> 0xffd910;
+                    case "be_worldgen:pe_alpha_rainforest" -> 0x08fa36;
+                    case "be_worldgen:pe_alpha_savanna" -> 0xd9e023;
+                    case "be_worldgen:pe_alpha_seasonal_forest" -> 0x9be023;
+                    case "be_worldgen:pe_alpha_shrubland" -> 0xa1ad20;
+                    case "be_worldgen:pe_alpha_swampland" -> 0x07f9b2;
+                    case "be_worldgen:pe_alpha_taiga" -> 0x2eb153;
+                    case "be_worldgen:pe_alpha_tundra" -> 0x57eb59;
                     default -> -1;
                 };
         if (registered >= 0) return registered;

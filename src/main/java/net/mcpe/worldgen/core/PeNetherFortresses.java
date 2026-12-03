@@ -41,7 +41,7 @@ public final class PeNetherFortresses {
     }
     private static Map<Type,List<Op>> readDrawings() {
         var drawings=new EnumMap<Type,List<Op>>(Type.class);
-        var input=PeNetherFortresses.class.getResourceAsStream("/data/pe_worldgen/legacy/nether_fortress.json");
+        var input=PeNetherFortresses.class.getResourceAsStream("/data/be_worldgen/legacy/nether_fortress.json");
         if(input==null)throw new IllegalStateException("Missing PE Nether fortress drawings");
         try(var reader=new InputStreamReader(input,StandardCharsets.UTF_8)) {
             var json=JsonParser.parseReader(reader).getAsJsonObject();

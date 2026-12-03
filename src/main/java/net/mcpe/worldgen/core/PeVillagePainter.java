@@ -37,7 +37,7 @@ public final class PeVillagePainter {
     }
 
     private static JsonArray load(String name) {
-        String path="/data/pe_worldgen/legacy/0_11_1/village/"+name+".json";
+        String path="/data/be_worldgen/legacy/0_11_1/village/"+name+".json";
         var input=PeVillagePainter.class.getResourceAsStream(path);
         if (input==null) throw new IllegalStateException("Missing village template "+name);
         try (var reader=new InputStreamReader(input,StandardCharsets.UTF_8)) {

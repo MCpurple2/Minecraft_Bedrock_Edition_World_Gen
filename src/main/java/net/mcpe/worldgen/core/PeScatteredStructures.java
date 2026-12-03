@@ -88,7 +88,7 @@ final class PeScatteredStructures {
     }
 
     private static List<Command> load(String key) {
-        String path = "/data/pe_worldgen/legacy/scattered/" + key + ".json";
+        String path = "/data/be_worldgen/legacy/scattered/" + key + ".json";
         var input = PeScatteredStructures.class.getResourceAsStream(path);
         if (input == null) throw new IllegalStateException("Missing scattered structure " + key);
         try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {

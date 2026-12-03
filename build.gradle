@@ -13,7 +13,7 @@ processResources {
     inputs.property 'version', project.version
     def displayBuild = project.version.toString().split(' ').take(2).join(' ')
     filesMatching('fabric.mod.json') { expand version: project.version, displayBuild: displayBuild }
-    filesMatching('assets/pe_worldgen/lang/*.json') {
+    filesMatching('assets/be_worldgen/lang/*.json') {
         filter { line -> line.replace('@displayBuild@', displayBuild) }
     }
 }

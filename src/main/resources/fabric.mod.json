@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "id": "pe_worldgen",
+  "id": "be_worldgen",
   "license": "Apache-2.0",
   "version": "${version}",
   "name": "Bedrock Edition World Generator",
   "description": "Experimental Pocket Edition Alpha world generators. See research notes for fidelity limits.",
   "environment": "*",
   "entrypoints": { "main": ["net.mcpe.worldgen.fabric.PeWorldgenMod"], "client": ["net.mcpe.worldgen.fabric.client.PeWorldgenClient"] },
-  "mixins": ["pe_worldgen.mixins.json", "pe_worldgen.client.mixins.json"],
+  "mixins": ["be_worldgen.mixins.json", "be_worldgen.client.mixins.json"],
   "depends": { "fabricloader": ">=0.18.0", "fabric-api": "*", "minecraft": "~1.21.11", "java": ">=21" }
 }

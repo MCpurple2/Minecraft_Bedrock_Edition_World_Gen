@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 import net.mcpe.worldgen.core.PeWorldBorderLocation;
 
 public record PeFiniteBounds(int centerX, int centerZ, int width, boolean syncNether) implements CustomPayload {
-    public static final Id<PeFiniteBounds> ID = new Id<>(Identifier.of("pe_worldgen", "finite_bounds_v2"));
+    public static final Id<PeFiniteBounds> ID = new Id<>(Identifier.of("be_worldgen", "finite_bounds_v2"));
     public static final PacketCodec<RegistryByteBuf, PeFiniteBounds> CODEC = PacketCodec.tuple(
         PacketCodecs.INTEGER, PeFiniteBounds::centerX, PacketCodecs.INTEGER, PeFiniteBounds::centerZ,
         PacketCodecs.INTEGER, PeFiniteBounds::width, PacketCodecs.BOOLEAN, PeFiniteBounds::syncNether, PeFiniteBounds::new);

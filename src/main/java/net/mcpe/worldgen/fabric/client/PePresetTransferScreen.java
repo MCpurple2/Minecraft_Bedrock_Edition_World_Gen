@@ -115,12 +115,12 @@ final class PePresetTransferScreen extends Screen {
         root.add("pack", meta);
         Path output = Files.createTempFile(directory, id + "-", ".zip");
         try (var zip = new ZipOutputStream(Files.newOutputStream(output));
-             var preset = getClass().getResourceAsStream("/data/pe_worldgen/worldgen/world_preset/" + id + ".json")) {
+             var preset = getClass().getResourceAsStream("/data/be_worldgen/worldgen/world_preset/" + id + ".json")) {
             if (preset == null) throw new IOException("Missing preset " + id);
             zip.putNextEntry(new ZipEntry("pack.mcmeta"));
             zip.write(root.toString().getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
-            zip.putNextEntry(new ZipEntry("data/pe_worldgen/worldgen/world_preset/mcpe_alpha.json"));
+            zip.putNextEntry(new ZipEntry("data/be_worldgen/worldgen/world_preset/mcpe_alpha.json"));
             var data = JsonParser.parseReader(new java.io.InputStreamReader(preset,StandardCharsets.UTF_8)).getAsJsonObject();
             var dims = data.getAsJsonObject("dimensions");
             dims.getAsJsonObject("minecraft:overworld").getAsJsonObject("generator").add("java_content",
