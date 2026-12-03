@@ -2,8 +2,18 @@ plugins { id 'fabric-loom' version '1.14.10'; id 'maven-publish' }
 version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
 dependencies {
+    def localWorldManager = providers.gradleProperty('worldManagerJar')
+    modCompileOnly(localWorldManager.isPresent() ? files(localWorldManager.get()) : 'maven.modrinth:vbAJDaEx:1.4.4+1.21.11')
+    def localTerraBlender = providers.gradleProperty('terraBlenderJar')
+    modCompileOnly(localTerraBlender.isPresent() ? files(localTerraBlender.get()) : 'maven.modrinth:kkmrDlKT:chxo508B')
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"

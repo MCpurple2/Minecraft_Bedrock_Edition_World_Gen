@@ -54,6 +54,11 @@ public final class PeNetherChunkGenerator extends ChunkGenerator {
         super(biomes, biome -> netherFeatures(biome,options.resolve(net.mcpe.worldgen.core.PeRelease.V0_12_3,false)));
         settings=options.resolve(net.mcpe.worldgen.core.PeRelease.V0_12_3,false);
     }
+    public PeNetherChunkGenerator copyForWorld() {
+        var source = biomeSource instanceof PeBiomeSource pe ? pe.copyForWorld() : biomeSource;
+        return new PeNetherChunkGenerator(source, settings);
+    }
+
     private static net.minecraft.world.biome.GenerationSettings netherFeatures(
             net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome> biome,PeContentSettings options) {
         var builder=new net.minecraft.world.biome.GenerationSettings.Builder();

@@ -18,6 +18,9 @@ public enum PeRelease {
     public boolean hasBushMushrooms() { return compareTo(V0_4_0) <= 0; }
     public String id() { return id; }
     public boolean supports(boolean finite) { return finite || hasWorldTypes() && this != V0_16_5; }
+    public boolean selectable(boolean finite) {
+        return supports(finite) && !(finite && this == V0_16_2);
+    }
     public String presetPath(boolean finite) {
         if (!supports(finite)) throw new IllegalArgumentException("Unsupported PE world type for release: " + id);
         return "pe_" + id.replace(".", "") + (finite ? "_old" : "_infinite");

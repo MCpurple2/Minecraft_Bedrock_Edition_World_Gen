@@ -1,6 +1,7 @@
 package net.mcpe.worldgen.fabric.client;
 
 import net.mcpe.worldgen.fabric.PeBedrockSettings;
+import net.mcpe.worldgen.fabric.PeBiomeCompatibility;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import net.mcpe.worldgen.core.PeRelease;
@@ -43,6 +44,7 @@ public final class PeCustomizeScreen extends Screen {
     private boolean old;
     private PeContentSettings settings = PeContentSettings.DEFAULT.resolve(PeRelease.V0_11_1,false);
     private PeBedrockSettings bedrock = PeBedrockSettings.defaults(PeRelease.V0_11_1,false, java.util.Optional.empty());
+    private PeBiomeCompatibility compatibility = PeBiomeCompatibility.OFF;
     private PeRelease release = PeRelease.V0_11_1;
 
     public PeCustomizeScreen(CreateWorldScreen parent, GeneratorOptionsHolder options) {
@@ -53,6 +55,7 @@ public final class PeCustomizeScreen extends Screen {
             release = generator.release();
             settings = generator.settings();
             bedrock = generator.bedrock();
+            compatibility = generator.compatibility();
         }
     }
 
@@ -76,7 +79,7 @@ public final class PeCustomizeScreen extends Screen {
         var choices = new ArrayList<PePresetScreen.Choice>();
         for (PeRelease candidate : PeRelease.values()) {
             // Old 0.16.2 remains readable for saved settings. New finite worlds use 0.16.5.
-            if (candidate.supports(finite) && !(finite && candidate == PeRelease.V0_16_2)) {
+            if (candidate.selectable(finite)) {
                 Text description = label(finite && candidate.hasWorldTypes() ? "version.finite_description"
                     : "version.description", candidate.id());
                 choices.add(new PePresetScreen.Choice(candidate.id(), description,
@@ -128,8 +131,7 @@ public final class PeCustomizeScreen extends Screen {
         }
         int configureX = mid - half + Math.min(174, half * 2 - 70);
         button(label("configure"), configureX, y + 3 * step, mid + half - configureX - 25, () ->
-            client.setScreen(new net.minecraft.client.gui.screen.NoticeScreen(() -> client.setScreen(this),
-                label("mod_compatibility"), label("no_compatibility_options"))));
+            client.setScreen(new PeCompatibilityScreen(this, compatibility, value -> compatibility = value)));
         var compatibilityJson = button(Text.literal("✎"), mid + half - 20, y + 3 * step, 20,
             this::openCompatibilityJson);
         compatibilityJson.setTooltip(net.minecraft.client.gui.tooltip.Tooltip.of(label("edit_json")));
@@ -137,6 +139,7 @@ public final class PeCustomizeScreen extends Screen {
         button(label("reset"), mid - half - 5, actions, half, () -> client.setScreen(new ConfirmScreen(answer -> {
             if (answer) {
                 old = false;
+                compatibility = PeBiomeCompatibility.OFF;
                 release = PeRelease.V0_11_1;
                 settings = PeContentSettings.DEFAULT.resolve(release,old);
                 bedrock = PeBedrockSettings.defaults(release,old,java.util.Optional.empty());
@@ -147,13 +150,14 @@ public final class PeCustomizeScreen extends Screen {
             long seed = GeneratorOptions.parseSeed(parent.getWorldCreator().getSeed())
                 .orElse(parent.getWorldCreator().getGeneratorOptionsHolder().generatorOptions().getSeed());
             var registries = parent.getWorldCreator().getGeneratorOptionsHolder().getCombinedRegistryManager();
-            var source = PeBiomeSource.preview(net.mcpe.worldgen.fabric.PeModernInputs.from(registries),registries.getOrThrow(RegistryKeys.BIOME),seed,old,release,settings,bedrock);
+            var source = PeBiomeSource.preview(net.mcpe.worldgen.fabric.PeModernInputs.from(registries),registries.getOrThrow(RegistryKeys.BIOME),seed,old,release,settings,bedrock,compatibility);
+            source.bindClimateRegistries(registries);
             client.setScreen(new PeBiomePreviewScreen(this,source,seed));
         });
         button(label("quick"), mid - half - 5, actions + step, half,
-            () -> client.setScreen(new PePresetTransferScreen(this, old, release, settings, bedrock, false)));
+            () -> client.setScreen(new PePresetTransferScreen(this, old, release, settings, bedrock, compatibility, false)));
         button(label("export_pack"), mid + 5, actions + step, half,
-            () -> client.setScreen(new PePresetTransferScreen(this, old, release, settings, bedrock, true)));
+            () -> client.setScreen(new PePresetTransferScreen(this, old, release, settings, bedrock, compatibility, true)));
         String version = FabricLoader.getInstance().getModContainer("be_worldgen").orElseThrow()
             .getMetadata().getVersion().getFriendlyString();
         boolean iwbums = version.endsWith(" IWBUMS");
@@ -167,15 +171,13 @@ public final class PeCustomizeScreen extends Screen {
 
     private void openCompatibilityJson() {
         var gson = new com.google.gson.GsonBuilder().setStrictness(com.google.gson.Strictness.STRICT).create();
-        client.setScreen(new PeSettingsJsonScreen<>(this, label("mod_compatibility"), "{}", text -> {
-            var json = gson.fromJson(text, com.google.gson.JsonObject.class);
-            // This build has no compatibility options. Reject keys rather than silently discarding them.
-            if (json == null || !json.isEmpty()) throw new com.google.gson.JsonParseException("Unknown compatibility option");
-            return json;
-        }, ignored -> {}));
+        client.setScreen(new PeSettingsJsonScreen<>(this, label("mod_compatibility"), compatibility.json().toString(),
+            text -> PeBiomeCompatibility.parse(gson.fromJson(text, com.google.gson.JsonObject.class)),
+            value -> compatibility = value));
     }
 
     private Text presetLabel() {
+        if (!compatibility.equals(PeBiomeCompatibility.OFF)) return label("preset", label("version.custom").formatted(Formatting.AQUA));
         return presetLabel(release, old, settings, bedrock);
     }
 
@@ -188,12 +190,13 @@ public final class PeCustomizeScreen extends Screen {
         return label("preset", label(old && release.hasWorldTypes() ? "version.finite_name" : "version.name", release.id()).formatted(Formatting.YELLOW));
     }
 
-    void importPreset(boolean selectedOld, PeRelease selectedRelease, PeContentSettings imported, PeBedrockSettings importedBedrock) {
+    void importPreset(boolean selectedOld, PeRelease selectedRelease, PeContentSettings imported, PeBedrockSettings importedBedrock, PeBiomeCompatibility importedCompatibility) {
         if (!selectedRelease.supports(selectedOld)) throw new IllegalArgumentException("Unsupported finite preset");
         release = selectedRelease;
         old = selectedOld;
         settings = imported.resolve(release,old);
         bedrock = importedBedrock.resolveClay(selectedRelease);
+        compatibility = importedCompatibility;
         client.setScreen(this);
     }
     void importPreset(boolean selectedOld, PeRelease selectedRelease) {
@@ -202,6 +205,7 @@ public final class PeCustomizeScreen extends Screen {
         old = selectedOld;
         settings = PeContentSettings.DEFAULT.resolve(release,old);
         bedrock = PeBedrockSettings.defaults(release,old,java.util.Optional.empty());
+        compatibility = PeBiomeCompatibility.OFF;
         client.setScreen(this);
     }
 
@@ -210,8 +214,9 @@ public final class PeCustomizeScreen extends Screen {
         PeRelease selectedRelease = release;
         PeContentSettings selectedSettings = settings;
         PeBedrockSettings selectedBedrock = bedrock;
+        PeBiomeCompatibility selectedCompatibility = compatibility;
         parent.getWorldCreator().applyModifier((registries, dimensions) -> {
-            var generator = new PeChunkGenerator(new PeBiomeSource(net.mcpe.worldgen.fabric.PeModernInputs.from(registries),registries.getOrThrow(RegistryKeys.BIOME), selectedOld), selectedOld, true, true, selectedRelease, selectedSettings, selectedBedrock);
+            var generator = new PeChunkGenerator(new PeBiomeSource(net.mcpe.worldgen.fabric.PeModernInputs.from(registries),registries.getOrThrow(RegistryKeys.BIOME), selectedOld, selectedCompatibility), selectedOld, true, true, selectedRelease, selectedSettings, selectedBedrock);
             var updated = new LinkedHashMap<>(dimensions.dimensions());
             var overworld = registries.getOrThrow(RegistryKeys.DIMENSION_TYPE).getOrThrow(DimensionTypes.OVERWORLD);
             updated.put(DimensionOptions.OVERWORLD, new DimensionOptions(overworld, generator));

@@ -1,5 +1,7 @@
-Bedrock Edition World Generator Build 3.16 · IWBUMS
+Bedrock Edition World Generator Build 3.17 · IWBUMS
 Minecraft Java Edition 1.21.11 · Fabric
+
+Build 3.17 在 World Manager 创建菜单列出可选 PE 主世界生成器，新维度使用独立生成器与种子。模组兼容菜单可分别开启 BOP 与 BYG/BWG 地表群系和模组植被。TerraBlender 可用时按其主世界气候与区域权重取样，否则按 PE 群系类别与基础温度匹配。预览、存档、快速导入导出和数据包均保存选择。
 
 Build 3.16 将 Mod ID、方块、生物群系、生成器、预设、资源和导出数据包迁移至 be_worldgen。旧 pe_worldgen 静态注册 ID 通过 Fabric 别名读取，旧动态注册 ID 保留兼容数据定义。内部村庄进度、边界初始化记录及实体 UUID 盐值继续沿用历史值。
 

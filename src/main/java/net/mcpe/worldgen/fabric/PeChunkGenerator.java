@@ -100,7 +100,7 @@ public final class PeChunkGenerator extends ChunkGenerator {
 
     private PeChunkGenerator(BiomeSource biomeSource, boolean old, boolean peSpawn, boolean nativeBiomeSeeds,
             PeRelease release, PeContentSettings settings, PeBedrockSettings bedrock, boolean nativeEarly) {
-        super(biomeSource, biome -> PeJavaContent.features(biome, settings.resolve(release,old)));
+        super(biomeSource, biome -> PeJavaContent.features(biome, settings.resolve(release,old), compatibility(biomeSource)));
         this.bedrock = bedrock.resolveClay(release);
         this.settings = settings.resolve(release,old);
         if (biomeSource instanceof PeBiomeSource peBiomes) peBiomes.configure(this.settings);
@@ -110,6 +110,17 @@ public final class PeChunkGenerator extends ChunkGenerator {
         this.peSpawn = peSpawn;
         this.nativeBiomeSeeds = nativeBiomeSeeds;
         this.nativeEarlyTerrain = nativeEarly && !release.hasWorldTypes();
+    }
+
+    private static PeBiomeCompatibility compatibility(BiomeSource source) {
+        return source instanceof PeBiomeSource pe ? pe.compatibility() : PeBiomeCompatibility.OFF;
+    }
+
+    public PeBiomeCompatibility compatibility() { return compatibility(biomeSource); }
+
+    public PeChunkGenerator copyForWorld() {
+        var source = biomeSource instanceof PeBiomeSource pe ? pe.copyForWorld() : biomeSource;
+        return new PeChunkGenerator(source, old, peSpawn, nativeBiomeSeeds, release, settings, bedrock, nativeEarlyTerrain);
     }
 
     public PeContentSettings settings() { return settings; }
@@ -256,7 +267,7 @@ public final class PeChunkGenerator extends ChunkGenerator {
                 earlyOres == null ? null : earlyOres.afterOres(cx, cz));
             PeModernOres.generate(world,this,chunk.getPos(),worldSeed,settings);
             PeJavaContent.generateCavesContent(world,this,chunk.getPos(),worldSeed,settings);
-            if (settings.overworldContent()) super.generateFeatures(world,chunk,structures);
+            if (settings.overworldContent() || !compatibility().equals(PeBiomeCompatibility.OFF)) super.generateFeatures(world,chunk,structures);
             if (settings.has(PeContent.NESTS) || settings.has(PeContent.GIANT_BERRIES) || settings.has(PeContent.BERRIES)
                 || settings.has(PeContent.FLOWERS) || settings.has(PeContent.DARK_BIRCH))
                 PeJavaContent.beesAndBerries(world,chunk.getPos(),worldSeed,engine(),settings);

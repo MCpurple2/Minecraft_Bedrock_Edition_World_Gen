@@ -15,7 +15,6 @@ public final class PeOldWorldBorder extends PersistentState {
     public static net.mcpe.worldgen.core.PeWorldBorderLocation bounds(ServerWorld world) {
         var dimension = world.getRegistryKey();
         boolean nether = dimension.equals(net.minecraft.world.World.NETHER);
-        if (!nether && !dimension.equals(net.minecraft.world.World.OVERWORLD)) return null;
         var overworld = nether ? world.getServer().getOverworld() : world;
         if (overworld == null || !(overworld.getChunkManager().getChunkGenerator() instanceof PeChunkGenerator pe)) return null;
         if (nether && !(pe.bedrock().finiteWorld() && pe.bedrock().syncNether())) return null;

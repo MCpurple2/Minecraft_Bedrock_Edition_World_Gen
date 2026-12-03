@@ -4,9 +4,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "MinecraftServerMixin",
+    "WorldManagerConfigMixin",
     "PrepareSpawnTaskMixin",
     "PePlayerRespawnMixin",
     "PeWorldBiomeAccessMixin",
+    "PeWorldClimateMixin",
     "PePortalMixin",
     "PeFeatureRegionMixin",
     "MonumentRoomsAccessor",

@@ -2,6 +2,7 @@ package net.mcpe.worldgen.fabric.client;
 
 import net.mcpe.worldgen.core.PeRelease;
 import net.mcpe.worldgen.fabric.PeBedrockSettings;
+import net.mcpe.worldgen.fabric.PeBiomeCompatibility;
 import net.mcpe.worldgen.fabric.PeContentSettings;
 import com.mojang.serialization.JsonOps;
 import com.google.gson.JsonObject;
@@ -28,6 +29,7 @@ final class PePresetTransferScreen extends Screen {
     private final boolean old;
     private final PeContentSettings settings;
     private final PeBedrockSettings bedrock;
+    private final PeBiomeCompatibility compatibility;
     private final boolean pack;
     private TextFieldWidget field;
     private Text status = Text.empty();
@@ -35,19 +37,21 @@ final class PePresetTransferScreen extends Screen {
     private String draft;
     private Path exported;
 
-    PePresetTransferScreen(PeCustomizeScreen parent, boolean old, PeRelease release, PeContentSettings settings, PeBedrockSettings bedrock, boolean pack) {
+    PePresetTransferScreen(PeCustomizeScreen parent, boolean old, PeRelease release, PeContentSettings settings, PeBedrockSettings bedrock, PeBiomeCompatibility compatibility, boolean pack) {
         super(PeCustomizeScreen.label(pack ? "export_pack" : "quick"));
         this.parent = parent;
         this.old = old;
         this.release = release;
         this.pack = pack;
         this.bedrock = bedrock;
+        this.compatibility = compatibility;
         this.settings = settings;
         var json = new JsonObject();
         json.addProperty("version", release.id());
         json.addProperty("world_type", old ? "finite" : "infinite");
         json.add("java_content",PeContentSettings.CODEC.encodeStart(JsonOps.INSTANCE,settings).getOrThrow());
         json.add("bedrock_features", PeBedrockSettings.CODEC.encodeStart(JsonOps.INSTANCE,bedrock).getOrThrow());
+        json.add("mod_compatibility", compatibility.json());
         encoded = json.toString();
         draft = encoded;
     }
@@ -88,9 +92,11 @@ final class PePresetTransferScreen extends Screen {
                     var importedBedrock = json.has("bedrock_features")
                         ? PeBedrockSettings.CODEC.parse(JsonOps.INSTANCE,json.get("bedrock_features")).getOrThrow()
                         : PeBedrockSettings.defaults(imported,json.get("world_type").getAsString().equals("finite"), importedSettings.portalOverride());
+                    var importedCompatibility = json.has("mod_compatibility")
+                        ? PeBiomeCompatibility.parse(json.getAsJsonObject("mod_compatibility")) : PeBiomeCompatibility.OFF;
                     switch (json.get("world_type").getAsString()) {
-                        case "finite" -> parent.importPreset(true, imported, importedSettings, importedBedrock);
-                        case "infinite" -> parent.importPreset(false, imported, importedSettings, importedBedrock);
+                        case "finite" -> parent.importPreset(true, imported, importedSettings, importedBedrock, importedCompatibility);
+                        case "infinite" -> parent.importPreset(false, imported, importedSettings, importedBedrock, importedCompatibility);
                         default -> throw new IllegalArgumentException();
                     }
                 } catch (RuntimeException ex) { status = PeCustomizeScreen.label("invalid"); }
@@ -127,6 +133,8 @@ final class PePresetTransferScreen extends Screen {
                 PeContentSettings.CODEC.encodeStart(JsonOps.INSTANCE,settings).getOrThrow());
             dims.getAsJsonObject("minecraft:overworld").getAsJsonObject("generator").add("bedrock_features",
                 PeBedrockSettings.CODEC.encodeStart(JsonOps.INSTANCE,bedrock).getOrThrow());
+            dims.getAsJsonObject("minecraft:overworld").getAsJsonObject("generator")
+                .getAsJsonObject("biome_source").add("mod_compatibility", compatibility.json());
             if (settings.netherUpdate()) {
                 var gen = JsonParser.parseString("""
                     {"type":"minecraft:noise","settings":"minecraft:nether","biome_source":{"type":"minecraft:multi_noise","preset":"minecraft:nether"}}

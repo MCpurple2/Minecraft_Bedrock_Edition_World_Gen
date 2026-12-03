@@ -25,9 +25,23 @@ public final class PeBiomeSource extends BiomeSource {
     public static final MapCodec<PeBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         PeModernInputs.CODEC.forGetter(s -> s.inputs),
         RegistryOps.<Biome, PeBiomeSource>getEntryLookupCodec(RegistryKeys.BIOME),
-        Codec.BOOL.optionalFieldOf("old", false).forGetter(source -> source.old)
+        Codec.BOOL.optionalFieldOf("old", false).forGetter(source -> source.old),
+        PeBiomeCompatibility.CODEC.optionalFieldOf("mod_compatibility", PeBiomeCompatibility.OFF).forGetter(PeBiomeSource::compatibility)
     ).apply(instance, PeBiomeSource::new));
     private final boolean old;
+    private final RegistryEntryLookup<Biome> biomes;
+    private final PeBiomeCompatibility compatibility;
+    private final PeModdedBiomes modded;
+    private net.minecraft.registry.DynamicRegistryManager climateRegistries;
+    private long climateSeed;
+
+    public synchronized void bindClimateRegistries(net.minecraft.registry.DynamicRegistryManager registries) {
+        if (modded == null || climateRegistries == registries) return;
+        climateRegistries = registries;
+        if (core != null) modded.bindClimate(inputs, registries, climateSeed);
+    }
+    public PeBiomeCompatibility compatibility() { return compatibility; }
+    PeBiomeSource copyForWorld() { return new PeBiomeSource(inputs, biomes, old, compatibility); }
     private int tileShift;
     private final Map<Long,PeAlphaClimate.Type[]> alphaChunks = new LinkedHashMap<>(256,.75f,true) {
         @Override protected boolean removeEldestEntry(Map.Entry<Long,PeAlphaClimate.Type[]> entry) { return size() > 256; }
@@ -49,13 +63,16 @@ public final class PeBiomeSource extends BiomeSource {
         @Override protected boolean removeEldestEntry(Map.Entry<Long,int[]> entry) {return size()>128;}
     };
     public PeBiomeSource(PeModernInputs inputs, RegistryEntryLookup<Biome> biomes, boolean old) {
-        this(inputs,biomes,old,2);
+        this(inputs,biomes,old,PeBiomeCompatibility.OFF);
     }
 
-    private PeBiomeSource(PeModernInputs inputs,RegistryEntryLookup<Biome> biomes, boolean old, int tileShift) {
+    public PeBiomeSource(PeModernInputs inputs, RegistryEntryLookup<Biome> biomes, boolean old, PeBiomeCompatibility compatibility) {
         this.inputs=inputs;
         this.old = old;
-        this.tileShift = tileShift;
+        this.tileShift = 2;
+        this.biomes = biomes;
+        this.compatibility = compatibility;
+        this.modded = compatibility.equals(PeBiomeCompatibility.OFF) ? null : new PeModdedBiomes(biomes, compatibility);
         for (var type : PeAlphaClimate.Type.values())
             extra.put(type.path(),biomes.getOrThrow(RegistryKey.of(RegistryKeys.BIOME,Identifier.of("be_worldgen",type.path()))));
         voidBiome = lookup(biomes, "the_void");
@@ -83,8 +100,9 @@ public final class PeBiomeSource extends BiomeSource {
 
     public static PeBiomeSource preview(PeModernInputs inputs,RegistryEntryLookup<Biome> biomes, long seed, boolean old,
                                        net.mcpe.worldgen.core.PeRelease release, PeContentSettings settings,
-                                       PeBedrockSettings bedrock) {
-        var source = new PeBiomeSource(inputs,biomes,old,4);
+                                       PeBedrockSettings bedrock, PeBiomeCompatibility compatibility) {
+        var source = new PeBiomeSource(inputs,biomes,old,compatibility);
+        source.tileShift = 4;
         var generator = new PeWorldGenerator(seed,old,true,true,release);
         bedrock.configure(generator,true);
         source.configure(settings.resolve(release,old));
@@ -111,6 +129,11 @@ public final class PeBiomeSource extends BiomeSource {
     void configure(PeContentSettings settings) { options = settings; }
     synchronized void attach(PeWorldGenerator generator,long seed) {
         core = generator;
+        if (modded != null) {
+            climateSeed = seed;
+            modded.seed(seed);
+            if (climateRegistries != null) modded.bindClimate(inputs, climateRegistries, seed);
+        }
         peHeights.clear();
         modern = java.util.Collections.disjoint(options.flags(),PeModernTerrain.FEATURES) ? null : new PeModernTerrain(inputs,seed,options);
         climate = new PeOceanClimate(seed);
@@ -120,6 +143,7 @@ public final class PeBiomeSource extends BiomeSource {
     @Override protected MapCodec<? extends BiomeSource> getCodec() { return CODEC; }
     @Override protected Stream<RegistryEntry<Biome>> biomeStream() {
         Stream<RegistryEntry<Biome>> inside = Stream.concat(palette.values().stream(), extra.values().stream()).distinct();
+        if (modded != null) inside = Stream.concat(inside, modded.entries());
         return Stream.concat(inside, Stream.of(voidBiome));
     }
     @Override public synchronized RegistryEntry<Biome> getBiome(int x, int y, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
@@ -155,11 +179,15 @@ public final class PeBiomeSource extends BiomeSource {
             int span = 4 << tileShift;
             long key = ((long)cx << 32) | Integer.toUnsignedLong(cz);
             var chunk = alphaChunks.computeIfAbsent(key, unused -> alpha.area(cx*span,cz*span,span,span));
-            return extra.get(chunk[tileIndex(x,z)].path());
+            var type = chunk[tileIndex(x,z)];
+            var original = extra.get(type.path());
+            return modded == null ? original : modded.select(type.terrainBiome, x, z, original);
         }
         int id = sample(x,z);
         String replacement=climate.biome(id,x,z,options,this::sample);
-        return replacement==null ? palette.getOrDefault(id,palette.get(1)) : extra.get(replacement);
+        if (replacement != null) return extra.get(replacement);
+        var original = palette.getOrDefault(id,palette.get(1));
+        return modded == null ? original : modded.select(id, x, z, original);
     }
 
     private int sample(int x,int z) {

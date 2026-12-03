@@ -25,14 +25,22 @@ import java.util.stream.Stream;
 
 /** Narrow opt-ins: only the requested vanilla structure sets and placed features enter this generator. */
 final class PeJavaContent {
-    static GenerationSettings features(RegistryEntry<Biome> biome, PeContentSettings options) {
-        if (!options.overworldContent()) return GenerationSettings.INSTANCE;
+    static GenerationSettings features(RegistryEntry<Biome> biome, PeContentSettings options, PeBiomeCompatibility compatibility) {
+        String namespace = biome.getKey().map(key -> key.getValue().getNamespace()).orElse("");
+        boolean modVegetation = compatibility.accepts(namespace);
+        if (!options.overworldContent() && !modVegetation) return GenerationSettings.INSTANCE;
         var builder = new GenerationSettings.Builder();
         var steps = biome.value().getGenerationSettings().getFeatures();
         for (int i = 0; i < steps.size(); i++) {
             for (var feature : steps.get(i)) {
                 var key = feature.getKey().orElse(null);
-                if (key == null || !key.getValue().getNamespace().equals("minecraft")) continue;
+                if (key == null) continue;
+                if (modVegetation && i == net.minecraft.world.gen.GenerationStep.Feature.VEGETAL_DECORATION.ordinal()
+                        && namespace.equals(key.getValue().getNamespace())) {
+                    builder.addFeature(i, feature);
+                    continue;
+                }
+                if (!options.overworldContent() || !key.getValue().getNamespace().equals("minecraft")) continue;
                 String id = key.getValue().getPath();
                 boolean bamboo = id.equals("bamboo") || id.equals("bamboo_light");
                 if (modernDecoration(biome.getKey().orElseThrow().getValue().getPath(),id,options)

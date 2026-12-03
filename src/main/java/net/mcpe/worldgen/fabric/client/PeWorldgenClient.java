@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mcpe.worldgen.fabric.PeBorderBiomeAccess;
 import net.mcpe.worldgen.fabric.PeFiniteBounds;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.world.World;
 
 public final class PeWorldgenClient implements ClientModInitializer {
     private PeFiniteBounds bounds;
@@ -28,7 +27,6 @@ public final class PeWorldgenClient implements ClientModInitializer {
 
     private void apply(ClientWorld world) {
         if (world != null && world.getBiomeAccess() instanceof PeBorderBiomeAccess access)
-            access.setBounds(world.getRegistryKey().equals(World.OVERWORLD) || bounds != null && bounds.syncNether()
-                && world.getRegistryKey().equals(World.NETHER) ? bounds : null);
+            access.setBounds(bounds != null && world.getRegistryKey().getValue().equals(bounds.dimension()) ? bounds : null);
     }
 }
